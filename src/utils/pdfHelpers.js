@@ -101,7 +101,7 @@ export async function obtenerPdfBytesDesdeServidor(url, timeoutMs = 15000) {
   if (!target) return null;
 
   try {
-    console.log("📄 Intentando descargar PDF:", target);
+    /* console.log("📄 Intentando descargar PDF:", target); */
 
     const response = await API.get(target, {
       responseType: "arraybuffer",
@@ -123,7 +123,7 @@ export async function obtenerPdfBytesDesdeServidor(url, timeoutMs = 15000) {
   } catch (error) {
     const status = error?.response?.status;
     if (status) {
-      console.debug(`❌ PDF no disponible (${status}):`, target);
+      /* console.debug(`❌ PDF no disponible (${status}):`, target); */
     }
     return null;
   }

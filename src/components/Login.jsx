@@ -172,7 +172,7 @@ function Login() {
               style={{ animationDelay: "260ms" }}
             >
               <span>Recuerda tus datos para un acceso rapido.</span>
-              <span className="font-medium text-slate-200">Demo activa</span>
+            {/*   <span className="font-medium text-slate-200">Demo activa</span> */}
             </div>
 
             {error && (

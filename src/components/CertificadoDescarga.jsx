@@ -171,7 +171,7 @@ function CertificadoDescarga({
 
       pdf.save(`certificado-${safeName}.pdf`);
     } catch (error) {
-      console.error("Error generando el PDF:", error);
+     /*  console.error("Error generando el PDF:", error); */
     }
   };
 

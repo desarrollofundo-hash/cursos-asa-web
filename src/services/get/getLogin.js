@@ -24,7 +24,7 @@ export const loginCursos = async ({ usuario, contrasena, app = 1 }) => {
     // Retornar solo el primer usuario
     return data[0];
   } catch (error) {
-    console.error("❌ Error en login:", error);
+/*     console.error("❌ Error en login:", error); */
 
     throw new Error(
       error.response?.data?.message ||

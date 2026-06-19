@@ -46,7 +46,7 @@ export const guardarCursoCapacitadoCab = async ({
       fecEdit: null,
       useEdit: 0,
     };
-    console.log(
+  /*   console.log(
       "[guardarCursoCapacitadoCab] RECIBIDO usuario:",
       JSON.stringify(usuario, null, 2),
     );
@@ -66,7 +66,7 @@ export const guardarCursoCapacitadoCab = async ({
     console.log(
       "[guardarCursoCapacitadoCab] Endpoint:",
       `${API_URL}/cursos/guardarCursoCapacitadoCab`,
-    );
+    ); */
 
     const response = await axios.post(
       `${API_URL}/cursos/guardarCursoCapacitadoCab`,

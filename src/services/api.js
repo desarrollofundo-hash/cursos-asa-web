@@ -23,11 +23,11 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.error("❌ Error en la solicitud:", error);
+    /* console.error("❌ Error en la solicitud:", error); */
 
     if (error.response) {
-      console.error("Status:", error.response.status);
-      console.error("Data:", error.response.data);
+      /* console.error("Status:", error.response.status);
+      console.error("Data:", error.response.data); */
     }
 
     return Promise.reject(error);

@@ -119,7 +119,7 @@ function CursoFormulario() {
 
         setCurso(cursoEncontrado || null);
       } catch (err) {
-        console.error(err);
+ /*        console.error(err); */
         setError(err.message || "No se pudo cargar el curso.");
       } finally {
         setLoading(false);
@@ -460,7 +460,7 @@ function CursoFormulario() {
  */
   const handleConfirmarFirma = async (firmaBase64) => {
     try {
-      console.log("🖊️ Iniciando guardado de firma...");
+/*       console.log("🖊️ Iniciando guardado de firma..."); */
 
       if (!firmaBase64) {
         throw new Error("No se recibió la firma.");
@@ -472,7 +472,7 @@ function CursoFormulario() {
         dni: user?.dni || "",
       });
 
-      console.log("✅ Firma guardada:", firmaResponse);
+      /* console.log("✅ Firma guardada:", firmaResponse); */
 
       // URL pública para mostrar la firma
       const firmaPublica = `http://190.119.200.124:45490/recibir/getfirma/${user?.dni}.png?t=${Date.now()}`;
@@ -518,7 +518,7 @@ function CursoFormulario() {
         fechaInduccion: user?.fechaInduccion || "",
       };
 
-      console.log("[CursoFormulario] usuarioPayload:", usuarioPayload);
+      /* console.log("[CursoFormulario] usuarioPayload:", usuarioPayload); */
 
       // 4) Guardar cabecera
       const cabResponse = await guardarCursoCapacitadoCab({
@@ -531,7 +531,7 @@ function CursoFormulario() {
         hoja: firmaResponse?.path || "",
       });
 
-      console.log("✅ Cabecera guardada:", cabResponse);
+    /*   console.log("✅ Cabecera guardada:", cabResponse); */
 
       const idCabecera =
         cabResponse?.id ??
@@ -581,9 +581,9 @@ function CursoFormulario() {
         sedeCapacitacion: user?.sedeCapacitacion || "",
       });
 
-      console.log("📄 Certificado generado con firma:", firmaPublica);
+      /* console.log("📄 Certificado generado con firma:", firmaPublica); */
     } catch (error) {
-      console.error("❌ Error al guardar evaluación:", error);
+    /*   console.error("❌ Error al guardar evaluación:", error); */
       alert("Ocurrió un error al guardar la evaluación.");
     }
   };

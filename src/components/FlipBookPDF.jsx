@@ -60,8 +60,8 @@ const FlipBookPDF = ({ pdfUrl }) => {
         if (!finalCandidates.length) {
           throw new Error("No se recibió una ruta válida del PDF.");
         }
-/* 
-        console.log("pdfUrl:", pdfUrl);
+
+     /*    console.log("pdfUrl:", pdfUrl);
         console.log("finalCandidates:", finalCandidates); */
 
         for (const candidate of finalCandidates) {
@@ -78,9 +78,9 @@ const FlipBookPDF = ({ pdfUrl }) => {
           }
         }
 
-        throw new Error("No se pudo cargar el PDF desde el servidor.");
+        throw new Error("No cargaron PDFs .");
       } catch (error) {
-        console.error("Error loading PDF:", error);
+      /*   console.error("Error loading PDF:", error); */
         setPdfError(error.message || "No se pudo cargar el PDF.");
       }
     };
@@ -105,7 +105,7 @@ const FlipBookPDF = ({ pdfUrl }) => {
       setPdfRatio(ratio);
       updateBookSize(ratio);
     } catch (error) {
-      console.error("Error loading page dimensions:", error);
+    /*   console.error("Error loading page dimensions:", error); */
     }
   };
 
@@ -142,7 +142,7 @@ const FlipBookPDF = ({ pdfUrl }) => {
         file={pdfSource}
         onLoadSuccess={onDocumentLoadSuccess}
         onLoadError={(error) => {
-          console.error("Error loading PDF:", error);
+         /*  console.error("Error loading PDF:", error); */
           setPdfError("No se pudo cargar el PDF.");
         }}
         loading={<p className="text-white">Cargando PDF...</p>}

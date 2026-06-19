@@ -12,7 +12,7 @@ export const getCursosUsuario = async ({ dni, fecha }) => {
 
     return response.data;
   } catch (error) {
-    console.error("❌ Error obteniendo cursos:", error);
+    /* console.error("❌ Error obteniendo cursos:", error); */
     throw new Error(
       error.response?.data?.message ||
         error.message ||

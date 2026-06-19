@@ -20,7 +20,7 @@ function CodigoQR({ valor }) {
 
         setQr(data);
       } catch (error) {
-        console.error("Error generando QR:", error);
+      /*   console.error("Error generando QR:", error); */
         setQr("");
       }
     };

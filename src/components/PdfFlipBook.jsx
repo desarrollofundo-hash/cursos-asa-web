@@ -36,8 +36,8 @@ const FlipBookPDF = ({ pdfUrl }) => {
           throw new Error("No se recibió una ruta válida del PDF.");
         }
 
-        console.log("pdfUrl", pdfUrl);
-        console.log("finalCandidates:", finalCandidates);
+  /*       console.log("pdfUrl", pdfUrl);
+        console.log("finalCandidates:", finalCandidates); */
 
         for (const candidate of finalCandidates) {
           const result = await obtenerPdfBytesDesdeServidor(candidate);
@@ -53,9 +53,9 @@ const FlipBookPDF = ({ pdfUrl }) => {
           }
         }
 
-        throw new Error("No se pudo cargar el PDF desde el servidor.");
+        throw new Error("No cargaron PDFs ");
       } catch (error) {
-        console.error("Error loading PDF:", error);
+        /* console.error("Error loading PDF:", error); */
         setPdfError(error.message || "No se pudo cargar el PDF.");
       }
     };
@@ -94,7 +94,7 @@ const FlipBookPDF = ({ pdfUrl }) => {
       file={pdfSource}
       onLoadSuccess={onDocumentLoadSuccess}
       onLoadError={(error) => {
-        console.error(error);
+        /* console.error(error); */
         setPdfError("No se pudo cargar el PDF.");
       }}
     >

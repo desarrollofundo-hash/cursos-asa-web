@@ -64,7 +64,7 @@ function Cursos() {
 
         setCursos(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error(err);
+        /* console.error(err); */
         setError(err.message || "No se pudieron cargar los cursos.");
       } finally {
         setLoading(false);

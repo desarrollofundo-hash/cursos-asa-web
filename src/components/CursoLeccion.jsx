@@ -1,17 +1,11 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-/* import {
-  IconPlaySolid,
-  IconShield,
-  IconChecklist,
-  IconAlertCircle,
-  IconCheckCircle,
-} from "./icons.jsx"; */
 import { getCursosUsuario } from "../services/get/getCursosUsuario";
 import { obtenerImagenCurso } from "../data/imagenesCursos";
 import Cuestionario from "./Cuestionario";
 import CronometroCurso from "./CronometroCurso";
 import CertificadoDescarga from "./CertificadoDescarga";
+import { IconSpinner } from "./icons";
 
 const FlipBookPDF = lazy(() => import("./FlipBookPDF"));
 
@@ -33,7 +27,10 @@ function CursoLeccion() {
 
   const haPasadoFecha = useMemo(() => {
     if (!user?.fechaInduccion) return false;
-    const [year, month, day] = user.fechaInduccion.split("T")[0].split("-").map(Number);
+    const [year, month, day] = user.fechaInduccion
+      .split("T")[0]
+      .split("-")
+      .map(Number);
     const limiteInduccion = new Date(year, month - 1, day, 23, 59, 59, 999);
     return new Date() > limiteInduccion;
   }, [user?.fechaInduccion]);
@@ -58,12 +55,17 @@ function CursoLeccion() {
 
         if (cursoEncontrado) {
           const estadoCurso = String(
-            cursoEncontrado.estadoCurso ?? cursoEncontrado.estado ?? cursoEncontrado.estadoCabecera ?? "",
+            cursoEncontrado.estadoCurso ??
+              cursoEncontrado.estado ??
+              cursoEncontrado.estadoCabecera ??
+              "",
           )
             .trim()
             .toUpperCase();
 
-          const estadoContenido = String(cursoEncontrado.contenidos?.[0]?.estado ?? "")
+          const estadoContenido = String(
+            cursoEncontrado.contenidos?.[0]?.estado ?? "",
+          )
             .trim()
             .toUpperCase();
 
@@ -75,15 +77,21 @@ function CursoLeccion() {
             localStorage.getItem(`aprobado-${id}`) === "true";
 
           if (haPasadoFecha && !esAprobado) {
-            setError("Inhabilitado, comuníquese con el administrador para la reprogramación de cursos.");
+            setError(
+              "Inhabilitado, comuníquese con el administrador para la reprogramación de cursos.",
+            );
             setLoading(false);
             return;
           }
         }
+     /*    console.log("DATA COMPLETA:", data);
+        console.log("CURSO ENCONTRADO:", cursoEncontrado);
+        console.log("CONTENIDOS ENCONTRADOS:", cursoEncontrado?.contenidos); */
+        /* JSON.stringify(data, null, 2); */
 
         setCurso(cursoEncontrado || null);
       } catch (err) {
-        console.error(err);
+   /*      console.error(err); */
         setError(err.message || "No se pudo cargar el curso.");
       } finally {
         setLoading(false);
@@ -157,8 +165,14 @@ function CursoLeccion() {
       ? `${authUser[0]?.nombres || ""} ${authUser[0]?.apePat || ""} ${authUser[0]?.apeMat || ""}`.trim()
       : `${authUser?.nombres || ""} ${authUser?.apePat || ""} ${authUser?.apeMat || ""}`.trim();
 
-    const apiBase = String(import.meta.env.VITE_PRODUCTION_BASE_URL || "").replace(/\/+$/, "");
-    const hojaPath = curso?.hoja || contenidoPrincipal?.hoja || curso?.contenidos?.[0]?.hoja || "";
+    const apiBase = String(
+      import.meta.env.VITE_PRODUCTION_BASE_URL || "",
+    ).replace(/\/+$/, "");
+    const hojaPath =
+      curso?.hoja ||
+      contenidoPrincipal?.hoja ||
+      curso?.contenidos?.[0]?.hoja ||
+      "";
     let firmaUrl = "";
     if (hojaPath) {
       const normalized = String(hojaPath).replace(/^\/+/, "");
@@ -342,6 +356,11 @@ function CursoLeccion() {
     );
   }
 
+/*   console.log("curso:", curso);
+  console.log("contenidos:", contenidos);
+  console.log("videoActual:", videoActual);
+  console.log("contenidoActual:", contenidoActual); */
+
   return (
     <section className="min-h-screen bg-transparent text-slate-100">
       <div className="mx-auto grid max-w-screen-2xl gap-6 lg:grid-cols-[1fr_332px]">
@@ -366,25 +385,7 @@ function CursoLeccion() {
             <Suspense
               fallback={
                 <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-                  <svg
-                    className="mb-3 h-8 w-8 animate-spin text-sky-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    />
-                  </svg>
+                  <IconSpinner size={4} className="text-sky-400" />
                   <p className="text-sm font-semibold">
                     Cargando visor de PDF...
                   </p>
@@ -393,7 +394,7 @@ function CursoLeccion() {
             >
               <FlipBookPDF
                 key={contenidoActual.pdf}
-                pdfUrl={contenidoActual.pdf || "/pdf/documento.pdf"}
+                pdfUrl={contenidoActual.pdf}
               />
             </Suspense>
           </div>

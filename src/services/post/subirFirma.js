@@ -13,7 +13,7 @@ export const subirFirma = async ({ firmaBase64, dni }) => {
     throw new Error("La firma está vacía.");
   }
 
-  console.log("URL FIRMA:", `${API_URL}/recibir/uploadfirma`);
+/*   console.log("URL FIRMA:", `${API_URL}/recibir/uploadfirma`); */
 
   const response = await axios.post(`${API_URL}/recibir/uploadfirma`, {
     fileName,
