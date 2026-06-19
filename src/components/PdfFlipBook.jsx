@@ -1,63 +1,119 @@
-import { useState } from "react";
-import HTMLFlipBook from "react-pageflip";
+import { useEffect, useMemo, useState } from "react";
+import HTMLFlipBook from "@vuvandinh203/react-flipbook";
 import { Document, Page, pdfjs } from "react-pdf";
+import {
+  getPdfCandidates,
+  obtenerPdfBytesDesdeServidor,
+} from "../utils/pdfHelpers";
 
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
-// 🔥 WORKER (ESTO ES CRÍTICO)
-import { pdfjs } from "react-pdf";
+const FlipBookPDF = ({ pdfUrl }) => {
+  const [numPages, setNumPages] = useState(0);
+  const [pdfRatio, setPdfRatio] = useState(0.7);
+  const [pdfSource, setPdfSource] = useState(null);
+  const [pdfError, setPdfError] = useState("");
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.js",
-  import.meta.url
-).toString();
+  const [bookSize, setBookSize] = useState({
+    width: 600,
+    height: 850,
+  });
 
-function PdfFlipBook({ pdf }) {
-  const [numPages, setNumPages] = useState(null);
-  const [error, setError] = useState(null);
+  const finalCandidates = useMemo(
+    () => getPdfCandidates({ pdf: pdfUrl }),
+    [pdfUrl],
+  );
 
-  function onLoadSuccess({ numPages }) {
-    setNumPages(numPages);
-    setError(null);
+  useEffect(() => {
+    let objectUrl = null;
+
+    const loadPdf = async () => {
+      try {
+        setPdfError("");
+        setNumPages(0);
+
+        if (!finalCandidates.length) {
+          throw new Error("No se recibió una ruta válida del PDF.");
+        }
+
+        console.log("pdfUrl", pdfUrl);
+        console.log("finalCandidates:", finalCandidates);
+
+        for (const candidate of finalCandidates) {
+          const result = await obtenerPdfBytesDesdeServidor(candidate);
+
+          if (result?.bytes?.length) {
+            const blob = new Blob([result.bytes], {
+              type: result.contentType || "application/pdf",
+            });
+
+            objectUrl = URL.createObjectURL(blob);
+            setPdfSource(objectUrl);
+            return;
+          }
+        }
+
+        throw new Error("No se pudo cargar el PDF desde el servidor.");
+      } catch (error) {
+        console.error("Error loading PDF:", error);
+        setPdfError(error.message || "No se pudo cargar el PDF.");
+      }
+    };
+
+    loadPdf();
+
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [finalCandidates, pdfUrl]);
+
+  const onDocumentLoadSuccess = async (pdf) => {
+    setNumPages(pdf.numPages);
+
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 1 });
+    const ratio = viewport.width / viewport.height;
+
+    setPdfRatio(ratio);
+    setBookSize({
+      width: ratio > 1 ? 850 : 600,
+      height: Math.round((ratio > 1 ? 850 : 600) / ratio),
+    });
+  };
+
+  if (pdfError) {
+    return <div className="text-rose-200">{pdfError}</div>;
   }
 
-  function onLoadError(err) {
-    console.error("PDF error:", err);
-    setError("No se pudo cargar el PDF");
-  }
-
-  if (!pdf) {
-    return <p className="text-white">No hay PDF cargado</p>;
+  if (!pdfSource) {
+    return <div className="text-white">Cargando PDF...</div>;
   }
 
   return (
-    <div className="w-full flex justify-center bg-black">
-      <Document
-        file={pdf}
-        onLoadSuccess={onLoadSuccess}
-        onLoadError={onLoadError}
-        loading={<p className="text-white p-4">Loading PDF...</p>}
-      >
-        {error && <p className="text-red-400 p-4">{error}</p>}
-
-        {numPages && (
-          <HTMLFlipBook width={500} height={700} size="stretch" showCover>
-            {Array.from({ length: numPages }, (_, i) => (
-              <div key={i} className="bg-white flex justify-center">
-                <Page
-                  pageNumber={i + 1}
-                  width={500}
-                  renderTextLayer={false}
-                  renderAnnotationLayer={false}
-                />
-              </div>
-            ))}
-          </HTMLFlipBook>
-        )}
-      </Document>
-    </div>
+    <Document
+      file={pdfSource}
+      onLoadSuccess={onDocumentLoadSuccess}
+      onLoadError={(error) => {
+        console.error(error);
+        setPdfError("No se pudo cargar el PDF.");
+      }}
+    >
+      {numPages > 0 && (
+        <HTMLFlipBook width={bookSize.width} height={bookSize.height} showCover>
+          {Array.from({ length: numPages }, (_, index) => (
+            <div key={index} className="bg-white">
+              <Page
+                pageNumber={index + 1}
+                width={bookSize.width}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+              />
+            </div>
+          ))}
+        </HTMLFlipBook>
+      )}
+    </Document>
   );
-}
+};
 
-export default PdfFlipBook;
+export default FlipBookPDF;

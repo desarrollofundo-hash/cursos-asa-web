@@ -6,8 +6,8 @@ export const BoxesCore = ({
     className,
     ...rest
 }) => {
-    const rows = new Array(150).fill(1);
-    const cols = new Array(100).fill(1);
+    const rows = new Array(60).fill(1);
+    const cols = new Array(40).fill(1);
     let colors = [
         "#93c5fd",
         "#f9a8d4",
@@ -29,7 +29,7 @@ export const BoxesCore = ({
                 transform: `translate(-40%,-60%) skewX(-48deg) skewY(14deg) scale(0.675) rotate(0deg) translateZ(0)`,
             }}
             className={cn(
-                "absolute -top-1/4 left-1/4 z-0 flex h-full w-full -translate-x-1/2 -translate-y-1/2 p-4",
+                "absolute -top-1/4 left-1/4 z-0 hidden lg:flex h-full w-full -translate-x-1/2 -translate-y-1/2 p-4",
                 className
             )}
             {...rest}>
