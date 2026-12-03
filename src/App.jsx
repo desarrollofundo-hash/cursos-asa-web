@@ -6,10 +6,16 @@ import CursoFormulario from "./components/CursoFormulario";
 import CursoLeccion from "./components/CursoLeccion";
 import Dashboard from "./components/Dashboard";
 import Login from "./components/Login";
+import LoginMinimalista from "./components/LoginMinimalista";
+import LoginGlassmorphism from "./components/LoginGlassmorphism";
+import LoginAsimetrico from "./components/LoginAsimetrico";
 import CertificadoDescarga from "./components/CertificadoDescarga";
+import { useAuth } from "./context/AuthContext";
 
 function RequireAuth({ children }) {
-  return localStorage.getItem("auth-token") ? (
+  const { isAuthenticated } = useAuth();
+
+  return isAuthenticated ? (
     children
   ) : (
     <Navigate to="/login" replace />
@@ -17,7 +23,9 @@ function RequireAuth({ children }) {
 }
 
 function GuestOnly({ children }) {
-  return localStorage.getItem("auth-token") ? (
+  const { isAuthenticated } = useAuth();
+
+  return isAuthenticated ? (
     <Navigate to="/dashboard/cursos" replace />
   ) : (
     children
@@ -25,6 +33,8 @@ function GuestOnly({ children }) {
 }
 
 function App() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <BrowserRouter>
       <Routes>
@@ -32,11 +42,7 @@ function App() {
           path="/"
           element={
             <Navigate
-              to={
-                localStorage.getItem("auth-token")
-                  ? "/dashboard/cursos"
-                  : "/login"
-              }
+              to={isAuthenticated ? "/dashboard/cursos" : "/login"}
               replace
             />
           }
@@ -46,6 +52,22 @@ function App() {
           element={
             <GuestOnly>
               <Login />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/login-glass"
+          element={
+            <GuestOnly>
+              <LoginGlassmorphism />
+            </GuestOnly>
+          }
+        />
+        <Route
+          path="/login-asimetrico"
+          element={
+            <GuestOnly>
+              <LoginAsimetrico />
             </GuestOnly>
           }
         />

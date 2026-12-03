@@ -10,11 +10,12 @@ import {
   IconUser,
   IconLogout,
 } from "./icons.jsx";
+import { useAuth } from "../context/AuthContext";
 
 function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
-  const user = JSON.parse(localStorage.getItem("user"));
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
@@ -50,8 +51,7 @@ function Dashboard() {
   }, [location.pathname, location.key]);
 
   const handleLogout = () => {
-    localStorage.removeItem("auth-token");
-    localStorage.removeItem("user");
+    logout();
     navigate("/login");
   };
 
@@ -61,9 +61,9 @@ function Dashboard() {
   const navItemInactive = "opacity-60 cursor-not-allowed";
 
   return (
-    <main className="min-h-dvh bg-slate-950/95">
+    <main className="flex h-dvh flex-col overflow-hidden bg-slate-950/95">
       <header
-        className={`fixed top-0 right-0 left-0 z-40 bg-slate-950/95 backdrop-blur-xl transition-colors duration-300 ${menuOpen ? "md:bg-slate-950/95 md:backdrop-blur-xl" : ""}`}
+        className={`sticky top-0 z-40 shrink-0 bg-slate-950/75 backdrop-blur-xl transition-colors duration-300 ${menuOpen ? "md:bg-slate-950/75 md:backdrop-blur-xl" : ""}`}
       >
         <div className="mx-auto grid w-full max-w-7xl grid-cols-[auto_1fr] items-center gap-x-4 px-4 py-4 md:flex md:gap-x-6 md:px-6">
           {/* Logo */}
@@ -71,6 +71,7 @@ function Dashboard() {
             <NavLink
               to="/dashboard/cursos"
               className="ml-1 flex items-center gap-2.5 font-bold shrink-0 group"
+              style={{ fontFamily: "var(--font-display)" }}
             >
               <img
                 src="/img/asa.png"
@@ -102,46 +103,15 @@ function Dashboard() {
                 </NavLink>
               </li>
 
-              <li className="flex w-full justify-center md:w-auto">
-                <button
-                  type="button"
-                  title="Pronto disponible"
-                  className={`${navItemBase} ${navItemInactive} w-full justify-center md:w-auto blur-[1.5px]`}
-                >
-                  <IconCodeBraces />
-                  {/*        Retos */}
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-                    Proximamente
-                  </span>
-                </button>
-              </li>
-
-              <li className="flex w-full justify-center md:w-auto">
-                <button
-                  type="button"
-                  title="Pronto disponible"
-                  className={`${navItemBase} ${navItemInactive} w-full justify-center md:w-auto blur-[1.5px]`}
-                >
-                  <IconBook />
-                  {/*        Recursos */}
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-                    Proximamente
-                  </span>
-                </button>
-              </li>
-
               <li className="flex w-full justify-center mb-3 md:w-auto md:mb-0">
-                <button
-                  type="button"
-                  title="Pronto disponible"
-                  className={`${navItemBase} ${navItemInactive} w-full justify-center md:w-auto blur-[1.5px]`}
+                <span
+                  title="Más módulos próximamente"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-600 select-none"
                 >
-                  <IconBug />
-                  {/* Bugs */}
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-                    Proximamente
-                  </span>
-                </button>
+                  <span className="h-1 w-1 rounded-full bg-slate-700" />
+                  <span className="h-1 w-1 rounded-full bg-slate-700" />
+                  <span className="h-1 w-1 rounded-full bg-slate-700" />
+                </span>
               </li>
             </ul>
           </nav>
@@ -168,7 +138,7 @@ function Dashboard() {
                 <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-sky-400 to-blue-600">
                   <IconUser size={16} />
                 </div>
-                <span className="hidden max-w-28 truncate xl:block whitespace-nowrap text-slate-100">
+                <span className="hidden max-w-32 xl:line-clamp-2 xl:block text-sm leading-4 text-slate-100 break-words">
                   {fullName}
                 </span>
               </button>
@@ -182,12 +152,12 @@ function Dashboard() {
                       <IconUser size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold capitalize text-white">
+                      <p className="line-clamp-2 text-sm font-semibold capitalize text-white">
                         {fullName}
                       </p>
-                      <p className="truncate text-xs text-slate-400">
+                      {/*  <p className="truncate text-xs text-slate-400">
                         ASA Capacitaciones
-                      </p>
+                      </p> */}
                     </div>
                   </div>
 
@@ -229,8 +199,8 @@ function Dashboard() {
         </div>
       </header>
 
-      <section className="px-2 pt-[calc(5.25rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-[calc(6.5rem+env(safe-area-inset-top))] sm:pb-6 lg:px-5">
-        <div className="mx-auto min-h-full w-full max-w-350">
+      <section className="hide-scrollbar flex-1 overflow-y-auto px-2 py-4 sm:px-4 sm:py-6 lg:px-5" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto w-full max-w-350">
           <Outlet />
         </div>
       </section>

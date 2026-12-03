@@ -21,10 +21,16 @@ export const loginCursos = async ({ usuario, contrasena, app = 1 }) => {
       throw new Error("Usuario o contraseña incorrectos");
     }
 
-    // Retornar solo el primer usuario
-    return data[0];
+    // Si hay múltiples registros, tomar el que tenga la fechaInduccion más reciente
+    if (data.length === 1) return data[0];
+
+    return data.reduce((masReciente, actual) => {
+      const fechaActual = new Date(actual.fechaInduccion || 0).getTime();
+      const fechaMasReciente = new Date(masReciente.fechaInduccion || 0).getTime();
+      return fechaActual > fechaMasReciente ? actual : masReciente;
+    });
   } catch (error) {
-/*     console.error("❌ Error en login:", error); */
+    console.error("❌ Error en login:", error);
 
     throw new Error(
       error.response?.data?.message ||

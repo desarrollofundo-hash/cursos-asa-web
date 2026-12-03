@@ -1,0 +1,11 @@
+{
+  "artboards": [
+    { "file": "Propuesta1.dc.html", "x": 0, "y": 0, "w": 1440, "h": 900, "title": "Propuesta 1: Gradient Moderno" },
+    { "file": "Propuesta2.dc.html", "x": 1600, "y": 0, "w": 600, "h": 900, "title": "Propuesta 2: Minimalista Compacta" },
+    { "file": "Propuesta3.dc.html", "x": 0, "y": 1100, "w": 1440, "h": 900, "title": "Propuesta 3: Dinámico con Formas" }
+  ],
+  "annotations": [
+    { "id": "note-1", "x": 50, "y": -80, "w": 300, "text": "✨ Propuestas de Login ASA\n\n3 direcciones modernas usando tu paleta azul cielo (#0ea5e9)\n\nElige la que más te guste y podemos implementarla." }
+  ],
+  "launch": { "view": "canvas" }
+}

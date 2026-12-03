@@ -1,24 +1,109 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
+import { animate } from "animejs";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Check, Loader2, AlertCircle, X, ShieldCheck, FileText, BarChart2 } from "lucide-react";
 import WavyButton from "./WavyButton";
-/* import { Boxes } from "./Boxes"; */
 import { loginCursos } from "../services/get/getLogin";
+import { useAuth } from "../context/AuthContext";
+
+const FEATURES = [
+  { icon: FileText,    text: "Cursos con PPT, video y evaluación" },
+  { icon: ShieldCheck, text: "Constancias de aprobación automáticas" },
+  { icon: BarChart2,   text: "Seguimiento de progreso en tiempo real" },
+];
 
 function Login() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const { login } = useAuth();
+
+  const savedUser = (() => { try { return localStorage.getItem("remember-user") || ""; } catch { return ""; } })();
+
+  const [username, setUsername]               = useState(savedUser);
+  const [password, setPassword]               = useState("");
+  const [rememberMe, setRememberMe]           = useState(!!savedUser);
+  const [error, setError]                     = useState("");
+  const [isLoading, setIsLoading]             = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
+  const panelRef   = useRef(null);
+  const counterRef = useRef(null);
+  const errorRef   = useRef(null);
+
   const canSubmit = useMemo(
-    () => username.trim() !== "" && password.trim() !== "",
-    [username, password],
+    () => !isLoading && username.trim() !== "" && password.trim() !== "",
+    [isLoading, username, password],
   );
+
+  // 1. Clip-path wipe + contador al montar
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      if (panelRef.current) {
+        panelRef.current.style.clipPath = "polygon(0 0, 100% 0, 88% 100%, 0 100%)";
+      }
+      return;
+    }
+
+    // Wipe del panel izquierdo
+    if (panelRef.current) {
+      const proxy = { v: 0 };
+      animate(proxy, {
+        v: 1,
+        duration: 900,
+        ease: "outExpo",
+        onUpdate: () => {
+          if (!panelRef.current) return;
+          const p = proxy.v;
+          panelRef.current.style.clipPath =
+            `polygon(0 0, ${p * 100}% 0, ${p * 88}% 100%, 0 100%)`;
+        },
+      });
+    }
+
+    // Contador 0 → 500+
+    if (counterRef.current) {
+      counterRef.current.textContent = "0+";
+      const cProxy = { n: 0 };
+      animate(cProxy, {
+        n: 500,
+        duration: 1200,
+        delay: 450,
+        ease: "outExpo",
+        onUpdate: () => {
+          if (!counterRef.current) return;
+          counterRef.current.textContent = Math.round(cProxy.n) + "+";
+        },
+      });
+    }
+  }, []);
+
+  // 2. Shake cuando aparece un error de login
+  useEffect(() => {
+    if (!error || !errorRef.current) return;
+    animate(errorRef.current, {
+      keyframes: [
+        { translateX: 0 },
+        { translateX: -10 },
+        { translateX: 10 },
+        { translateX: -7 },
+        { translateX: 7 },
+        { translateX: 0 },
+      ],
+      duration: 450,
+      ease: "linear",
+    });
+  }, [error]);
+
+  const handleUsernameChange = (e) => {
+    setUsername(e.target.value);
+    setError("");
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    setIsLoading(true);
 
     try {
       const userData = await loginCursos({
@@ -27,33 +112,24 @@ function Login() {
         app: 1,
       });
 
-    /*   console.log("[Login] userData.codigo:", userData.codigo);
-      console.log(
-        "[Login] userData.nombre:",
-        userData.nombres,
-        userData.apePat,
-        userData.apeMat,
-      );
-      console.log("[Login] userData.dni:", userData.dni);
-      console.log(
-        "[Login] userData.empresaCapacitacion:",
-        userData.empresaCapacitacion,
-      );
-      console.log(
-        "[Login] userData.sedeCapacitacion:",
-        userData.sedeCapacitacion,
-      );
- */
-      localStorage.setItem("user", JSON.stringify(userData));
-      localStorage.setItem("auth-token", "session-active");
+      login(userData, { usuario: username.trim(), contrasena: password.trim() });
 
-      navigate("/dashboard/cursos");
-    } catch (error) {
-      setError(error.message || "Usuario o contraseña incorrectos");
+      if (rememberMe) {
+        localStorage.setItem("remember-user", username.trim());
+      } else {
+        localStorage.removeItem("remember-user");
+      }
+
+      setTimeout(() => navigate("/dashboard/cursos"), 100);
+    } catch (err) {
+      setError(err.message || "Usuario o contraseña incorrectos");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleFieldFocus = (event) => {
+    if (window.innerWidth >= 1024) return;
     const target = event.currentTarget;
     setTimeout(() => {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -62,138 +138,260 @@ function Login() {
 
   return (
     <main
-      className="login-typography login-viewport relative isolate bg-transparent px-4 py-6 sm:px-8 sm:py-10 lg:flex lg:items-center lg:py-0 min-h-screen overflow-hidden"
+      className="login-viewport relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#0a0f1e] px-4 py-8 motion-safe:*:[animation-fill-mode:both]"
       style={{ fontFamily: "var(--font-login)" }}
     >
-      {/* <Boxes /> */}
-      <div className="app-surface-strong app-border-strong relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-4xl border shadow-[0_20px_70px_rgba(3,7,18,0.55)] backdrop-blur-md lg:grid-cols-[1.1fr_0.9fr] z-10">
-        <section className="app-border relative hidden overflow-hidden border-b px-6 py-8 sm:px-10 sm:py-10 lg:block lg:border-r lg:border-b-0">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(14,165,233,0.2),transparent_45%),radial-gradient(circle_at_92%_100%,rgba(56,189,248,0.14),transparent_48%)]" />
-          <div className="relative z-10 animate-fade-up">
-            <p className="inline-flex rounded-full border border-sky-400/40 bg-sky-400/10 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-sky-100 uppercase">
-              Plataforma ASA
-            </p>
+      {/* Glows de fondo */}
+      <div className="pointer-events-none absolute -top-48 -left-48 h-[500px] w-[500px] rounded-full bg-sky-600/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-48 -right-32 h-[400px] w-[400px] rounded-full bg-indigo-700/10 blur-[90px]" />
 
-            <h1
-              className="mt-4 max-w-lg text-3xl leading-tight font-semibold text-slate-100 sm:text-5xl"
-              style={{ fontFamily: "var(--font-login)" }}
-            >
-              Capacita a tu equipo con una experiencia inteligente
-            </h1>
+      {/* Tarjeta principal */}
+      <div className="relative z-10 w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 shadow-[0_32px_80px_rgba(0,0,0,0.6)]"
+        style={{ minHeight: 520 }}
+      >
+        <div className="grid h-full grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
 
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
-              Centraliza tus cursos, monitorea el avance de cada colaborador y
-              mejora el aprendizaje continuo.
-            </p>
-          </div>
-        </section>
-
-        <section className="app-surface px-6 py-8 sm:px-10 sm:py-10">
-          <div className="animate-fade-up" style={{ animationDelay: "120ms" }}>
-            <p className="mb-3 inline-flex rounded-full border border-sky-400/40 bg-sky-400/10 px-3 py-1 text-[11px] font-semibold tracking-[0.15em] text-sky-100 uppercase">
-              Inicio de sesión
-            </p>
-            <h2
-              className="text-3xl font-semibold text-slate-100"
-              style={{ fontFamily: "var(--font-login)" }}
-            >
-              Bienvenido:
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Inicia sesión para acceder a tus cursos
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+          {/* ── Panel izquierdo con diagonal ── */}
+          <section
+            ref={panelRef}
+            className="relative hidden flex-col justify-between overflow-hidden px-10 py-12 lg:flex"
+            style={{
+              background: "linear-gradient(150deg, #0ea5e9 0%, #0369a1 45%, #1e3a8a 100%)",
+              clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)",
+              zIndex: 10,
+            }}
+          >
+            {/* Textura de puntos */}
             <div
-              className="animate-fade-up"
-              style={{ animationDelay: "180ms" }}
-            >
-              <label
-                htmlFor="username"
-                className="mb-1.5 block text-sm font-medium text-slate-200 uppercase login-label"
-              >
-                Dni:
-              </label>
-              <input
-                id="username"
-                type="text"
-                placeholder="admin"
-                autoComplete="username"
-                value={username}
-                onFocus={handleFieldFocus}
-                onChange={(event) => {
-                  setUsername(event.target.value);
-                  setError("");
-                }}
-                className="app-input w-full rounded-2xl border px-4 py-3 text-sm text-slate-100 outline-none transition-all duration-200 placeholder:text-slate-400"
-                required
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
+
+            {/* Glow interno */}
+            <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
+            <div className="absolute bottom-0 left-0 h-40 w-40 rounded-full bg-blue-900/30 blur-2xl" />
+
+            {/* Contenido */}
+            <div className="relative z-10">
+              {/* Logo */}
+              <img
+                src="/img/asa.png"
+                alt="Agrícola Santa Azul"
+                className="animate-fade-up mb-10 h-9 w-auto object-contain brightness-0 invert"
+                style={{ animationDelay: "0ms" }}
+                draggable={false}
               />
+
+              <h1
+                className="animate-fade-up mt-2 max-w-xs text-3xl font-bold leading-tight text-white xl:text-4xl"
+                style={{ fontFamily: "var(--font-display)", animationDelay: "60ms" }}
+              >
+                Capacitación que protege y certifica
+              </h1>
+
+              <p
+                className="animate-fade-up mt-3 max-w-xs text-sm leading-relaxed text-blue-100/80"
+                style={{ animationDelay: "120ms" }}
+              >
+                Accede a todos tus cursos, evaluaciones y constancias desde un solo lugar.
+              </p>
+
+              {/* Features */}
+              <ul className="mt-8 flex flex-col gap-3">
+                {FEATURES.map(({ icon: Icon, text }, idx) => (
+                  <li
+                    key={text}
+                    className="animate-fade-up motion-reduce:animate-none flex items-center gap-3"
+                    style={{ animationDelay: `${180 + idx * 60}ms` }}
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 shadow-[0_0_0_2px_rgba(255,255,255,0.15)]">
+                      <Icon size={12} className="text-white" strokeWidth={2} />
+                    </span>
+                    <span className="text-sm font-medium text-white/90">{text}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div
-              className="animate-fade-up"
-              style={{ animationDelay: "220ms" }}
-            >
-              <label
-                htmlFor="password"
-                className="mb-1.5 block text-sm font-medium text-slate-200 uppercase login-label"
+            {/* Footer del panel */}
+            <div className="relative z-10 flex items-center gap-3 border-t border-white/15 pt-6">
+              <div className="flex -space-x-2">
+                {[bg1, bg2, bg3].map((bg, i) => (
+                  <div
+                    key={i}
+                    className="h-7 w-7 rounded-full border-2 border-white/30 flex items-center justify-center text-[9px] font-bold text-white"
+                    style={{ background: bg }}
+                  >
+                    {["CM", "RV", "LT"][i]}
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-blue-100/70">
+                <span ref={counterRef} className="font-semibold text-white">500+</span> colaboradores capacitados
+              </p>
+            </div>
+          </section>
+
+          {/* ── Panel derecho (formulario) ── */}
+          <section className="flex flex-col justify-center bg-[#0d1526] px-8 py-12 sm:px-12">
+
+            {/* Header móvil */}
+            <div className="mb-8 lg:hidden">
+              <div className="flex justify-center mb-4">
+                <img
+                  src="/img/asa.png"
+                  alt="Agrícola Santa Azul"
+                  className="h-8 w-auto object-contain brightness-0 invert"
+                  draggable={false}
+                />
+              </div>
+              <ul className="flex flex-col gap-2">
+                {FEATURES.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-2 text-xs text-slate-400">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/15 border border-sky-500/20">
+                      <Icon size={10} className="text-sky-400" strokeWidth={2} />
+                    </span>
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="animate-fade-up motion-reduce:animate-none">
+              <h2
+                className="text-2xl font-bold text-slate-100 sm:text-3xl"
+                style={{ fontFamily: "var(--font-display)" }}
               >
-                Contraseña:
-              </label>
-              <div className="relative">
+                Bienvenido
+              </h2>
+              <p className="mt-2 text-sm text-slate-400">
+                Ingresa con tu DNI para acceder a tus cursos
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+              {/* Usuario */}
+              <div className="animate-fade-up motion-reduce:animate-none" style={{ animationDelay: "80ms" }}>
+                <label
+                  htmlFor="username"
+                  className="mb-2 block text-sm font-medium text-slate-300"
+                >
+                  Usuario:
+                </label>
                 <input
-                  id="password"
-                  type={isPasswordVisible ? "text" : "password"}
-                  placeholder="******"
-                  autoComplete="current-password"
-                  value={password}
+                  id="username"
+                  type="text"
+                  placeholder="Ingrese su DNI"
+                  autoComplete="username"
+                  value={username}
                   onFocus={handleFieldFocus}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setError("");
-                  }}
-                  className="app-input w-full rounded-2xl border px-4 py-3 pr-12 text-sm text-slate-100 outline-none transition-all duration-200 placeholder:text-slate-400"
+                  onChange={handleUsernameChange}
+                  className="app-input w-full rounded-xl border px-4 py-3 text-sm text-slate-100 outline-none transition-all duration-200 placeholder:text-slate-500"
                   required
                 />
-
-                <button
-                  type="button"
-                  onClick={() => setIsPasswordVisible((current) => !current)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-slate-100"
-                >
-                  {isPasswordVisible ? "Ocultar" : "Mostrar"}
-                </button>
               </div>
-            </div>
 
-            <div
-              className="flex items-center justify-between text-xs text-slate-400 animate-fade-up"
-              style={{ animationDelay: "260ms" }}
-            >
-              <span>Recuerda tus datos para un acceso rapido.</span>
-            {/*   <span className="font-medium text-slate-200">Demo activa</span> */}
-            </div>
+              {/* Contraseña */}
+              <div className="animate-fade-up motion-reduce:animate-none" style={{ animationDelay: "140ms" }}>
+                <label
+                  htmlFor="password"
+                  className="mb-2 block text-sm font-medium text-slate-300"
+                >
+                  Contraseña:
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={isPasswordVisible ? "text" : "password"}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    value={password}
+                    onFocus={handleFieldFocus}
+                    onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                    className="app-input w-full rounded-xl border px-4 py-3 pr-12 text-sm text-slate-100 outline-none transition-all duration-200 placeholder:text-slate-500"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsPasswordVisible((v) => !v)}
+                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-2 text-slate-500 transition hover:bg-white/5 hover:text-slate-300 cursor-pointer"
+                    aria-label={isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  >
+                    {isPasswordVisible
+                      ? <EyeOff size={17} strokeWidth={1.8} />
+                      : <Eye    size={17} strokeWidth={1.8} />}
+                  </button>
+                </div>
+              </div>
 
-            {error && (
-              <p className="rounded-xl border border-rose-400/30 bg-rose-950/30 px-3 py-2 text-sm text-rose-200 animate-fade-up">
-                {error}
-              </p>
-            )}
+              {/* Recordar mis datos */}
+              <div
+                className="flex items-center gap-2.5 animate-fade-up motion-reduce:animate-none"
+                style={{ animationDelay: "180ms" }}
+              >
+                <input
+                  id="remember"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 cursor-pointer accent-sky-400 rounded"
+                />
+                <label htmlFor="remember" className="cursor-pointer select-none text-sm text-slate-400">
+                  Recordar mis datos
+                </label>
+              </div>
 
-            <WavyButton
-              type="submit"
-              disabled={!canSubmit}
-              className="animate-fade-up cursor-pointer"
-              style={{ animationDelay: "300ms" }}
-            >
-              Iniciar sesión
-            </WavyButton>
-          </form>
-        </section>
+              {/* Error global */}
+              {error && (
+                <div ref={errorRef} className="animate-fade-up motion-reduce:animate-none flex items-start gap-3 rounded-xl border border-rose-400/30 bg-rose-950/30 px-4 py-3">
+                  <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-400" />
+                  <p className="flex-1 text-sm text-rose-300">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => setError("")}
+                    className="shrink-0 text-rose-400/60 hover:text-rose-300 transition"
+                    aria-label="Cerrar"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+
+              {/* Botón */}
+              <div className="animate-fade-up motion-reduce:animate-none pt-2" style={{ animationDelay: "220ms" }}>
+                <WavyButton
+                  type="submit"
+                  disabled={!canSubmit}
+                  className="w-full cursor-pointer"
+                  disableTextAnimation={isLoading}
+                  textClassName="text-white"
+                >
+                  {isLoading ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 size={15} className="animate-spin" />
+                      Iniciando sesión...
+                    </span>
+                  ) : (
+                    "Iniciar sesión"
+                  )}
+                </WavyButton>
+              </div>
+            </form>
+          </section>
+
+        </div>
       </div>
     </main>
   );
 }
+
+// Colores de avatares en el footer del panel
+const bg1 = "linear-gradient(135deg,#0ea5e9,#3b82f6)";
+const bg2 = "linear-gradient(135deg,#8b5cf6,#6366f1)";
+const bg3 = "linear-gradient(135deg,#10b981,#0ea5e9)";
 
 export default Login;

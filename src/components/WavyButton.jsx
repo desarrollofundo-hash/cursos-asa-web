@@ -90,6 +90,7 @@ const WavyButton = forwardRef(function WavyButton(
         splitDelay = 0.04,
         asChild = false,
         disableTextAnimation = false,
+        textClassName,
         type = 'button',
         ...props
     },
@@ -163,7 +164,7 @@ const WavyButton = forwardRef(function WavyButton(
             <div
                 className={cn(
                     'relative z-20 inline-flex items-center',
-                    isHovered ? 'text-white' : 'text-black',
+                    textClassName ?? (isHovered ? 'text-white' : 'text-black'),
                 )}
             >
                 {typeof children === 'string' && !disableTextAnimation ? (

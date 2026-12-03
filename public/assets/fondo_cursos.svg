@@ -1,0 +1,40 @@
+<svg width="1740" height="870" viewBox="0 0 1740 870" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradientes principales -->
+    <radialGradient id="glow" cx="35%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Gradiente de fondo base -->
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <!-- Vignette oscura en los bordes -->
+    <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+      <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.4"/>
+    </radialGradient>
+
+    <!-- Gradiente sutil en la esquina superior derecha -->
+    <radialGradient id="glowRight" cx="85%" cy="15%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fondo base -->
+  <rect x="0" y="0" width="1740" height="870" fill="url(#bgGradient)"/>
+
+  <!-- Glow central sutil -->
+  <rect x="0" y="0" width="1740" height="870" fill="url(#glow)"/>
+
+  <!-- Glow esquina superior derecha -->
+  <rect x="0" y="0" width="1740" height="870" fill="url(#glowRight)"/>
+
+  <!-- Vignette final -->
+  <rect x="0" y="0" width="1740" height="870" fill="url(#vignette)"/>
+</svg>

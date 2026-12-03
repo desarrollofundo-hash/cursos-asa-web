@@ -1,5 +1,11 @@
 import axios from "axios";
 
+let authToken = "";
+
+export const setApiAuthToken = (token = "") => {
+  authToken = String(token || "").trim();
+};
+
 const API = axios.create({
   baseURL: import.meta.env.VITE_PRODUCTION_BASE_URL,
   timeout: 30000,
@@ -11,10 +17,8 @@ const API = axios.create({
 
 // interceptor
 API.interceptors.request.use((config) => {
-  const user = JSON.parse(localStorage.getItem("user"));
-
-  if (user?.token) {
-    config.headers.Authorization = `Bearer ${user.token}`;
+  if (authToken) {
+    config.headers.Authorization = `Bearer ${authToken}`;
   }
 
   return config;
@@ -31,7 +35,7 @@ API.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  },
+  },    
 );
 
 export default API;

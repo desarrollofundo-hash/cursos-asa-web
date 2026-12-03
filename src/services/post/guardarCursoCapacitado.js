@@ -15,11 +15,9 @@ export const guardarCursoCapacitadoCab = async ({
     const payload = {
       id: 0,
       codigo: usuario.codigo || "",
-
       empresa: usuario.empresa || "",
       sede: usuario.sede || "",
       sedeCapacitacion: usuario.sedeCapacitacion || "",
-
       apeNom: usuario.nombre || "",
       tipoTrabajador: usuario.tipoTrabajador || "",
       razonSocial: usuario.razonSocial || "",
@@ -27,22 +25,16 @@ export const guardarCursoCapacitadoCab = async ({
       area: usuario.area || "",
       ruc: usuario.ruc || "",
       cargo: usuario.cargo || "",
-
       fechaProgramado: usuario.fechaProgramado || usuario.fechaInduccion || "",
-
       fechaCapacitacion: new Date().toISOString(),
-
       idCurso: curso.idCurso,
       curso: curso.curso,
       notaCurso: nota,
-
       hoja: hoja || "",
       estado: "S",
-
       fecCre: new Date().toISOString(),
-      useReg: usuario.idUsuario || 0,
-      hostname: window.location.hostname,
-
+      useReg: usuario.dni,
+      hostname: "WEB",
       fecEdit: null,
       useEdit: 0,
     };
@@ -84,14 +76,15 @@ export const guardarCursoCapacitadoCab = async ({
  * Guarda detalle de preguntas respondidas
  */
 export const guardarCursoCapacitadoDet = async ({
+  usuario,
   idCabecera,
   curso,
   preguntas,
   respuestas,
 }) => {
   try {
-    const promesas = preguntas.map((pregunta) => {
-      const respuestaSeleccionada = respuestas[pregunta.item] ?? null;
+    const promesas = preguntas.map((pregunta, index) => {
+      const respuestaSeleccionada = respuestas[index] ?? null;
       const respuestaObj = pregunta.respuestas?.[respuestaSeleccionada];
 
       const payload = {
@@ -105,10 +98,10 @@ export const guardarCursoCapacitadoDet = async ({
         respuesta: respuestaObj?.opcion || "",
         estadoCorrecto: respuestaObj?.correcto || "Incorrecto",
         puntaje: respuestaObj?.puntaje || 0,
-        estado: "ACTIVO",
+        estado: "S",
         fecCre: new Date().toISOString(),
-        useReg: 1,
-        hostname: window.location.hostname,
+        useReg: usuario.dni,
+        hostname: "WEB",
         fecEdit: null,
         useEdit: 0,
       };
