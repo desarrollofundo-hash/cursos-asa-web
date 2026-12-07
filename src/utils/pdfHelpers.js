@@ -96,7 +96,7 @@ export function getPdfCandidates(contenido, fallbackPdf = "") {
   return candidates;
 }
 
-export async function obtenerPdfBytesDesdeServidor(url, timeoutMs = 15000) {
+export async function obtenerPdfBytesDesdeServidor(url, timeoutMs = 0) {
   const target = String(url || "").trim();
   if (!target) return null;
 

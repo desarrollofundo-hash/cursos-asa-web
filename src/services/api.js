@@ -8,7 +8,7 @@ export const setApiAuthToken = (token = "") => {
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_PRODUCTION_BASE_URL,
-  timeout: 30000,
+  timeout: 0,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",

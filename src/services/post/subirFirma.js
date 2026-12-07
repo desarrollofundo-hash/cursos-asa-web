@@ -1,7 +1,7 @@
 import API from "../api";
 
 const API_URL = import.meta.env.VITE_PRODUCTION_BASE_URL;
-const REQUEST_TIMEOUT_MS = 60000;
+const REQUEST_TIMEOUT_MS = 0;
 const NETWORK_RETRY_DELAYS_MS = [350, 900];
 
 const wait = (ms) =>
